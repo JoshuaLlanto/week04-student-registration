@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreStudentRequest;
 use App\Models\Student;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class StudentController extends Controller
@@ -22,46 +21,9 @@ class StudentController extends Controller
         return view('students.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreStudentRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'student_id' => [
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('students', 'student_id'),
-            ],
-            'first_name' => ['required', 'string', 'max:100'],
-            'middle_name' => ['nullable', 'string', 'max:100'],
-            'last_name' => ['required', 'string', 'max:100'],
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                Rule::unique('students', 'email'),
-            ],
-            'mobile_number' => [
-                'required',
-                'regex:/^[0-9]{10,15}$/',
-            ],
-            'date_of_birth' => ['required', 'date', 'before:today'],
-            'gender' => [
-                'required',
-                Rule::in(['Male', 'Female', 'Prefer not to say']),
-            ],
-            'program' => [
-                'required',
-                Rule::in(['BSIT', 'BSCS', 'BSIS', 'BSEMC']),
-            ],
-            'year_level' => ['required', 'integer', 'between:1,4'],
-            'address' => ['required', 'string', 'max:1000'],
-            'profile_picture' => [
-                'required',
-                'image',
-                'mimes:jpg,jpeg,png',
-                'max:2048',
-            ],
-        ]);
+        $validated = $request->validated();
 
         $validated['profile_picture'] = $request
             ->file('profile_picture')
