@@ -1,58 +1,372 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Student Registration System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**ITST 302 - Client-Server Technologies**  
+**Week 4 Laboratory Activity | Mini Project 03**
 
-## About Laravel
+The Student Registration System is a data-driven Laravel application that collects, validates, stores, and displays student information. It includes server-side validation, flash messages, MySQL/MariaDB integration, secure profile picture uploads, a responsive registration form, a registered-student directory, and an individual student profile page.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Table of Contents
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+1. [Introduction](#1-introduction)
+2. [Objectives](#2-objectives)
+3. [Features](#3-features)
+4. [Technologies Used](#4-technologies-used)
+5. [Installation and Setup](#5-installation-and-setup)
+6. [Laravel Request Lifecycle](#6-laravel-request-lifecycle)
+7. [Validation Rules](#7-validation-rules)
+8. [Database Design](#8-database-design)
+9. [Registration Flowchart](#9-registration-flowchart)
+10. [Application Routes](#10-application-routes)
+11. [Testing](#11-testing)
+12. [Screenshots](#12-screenshots)
+13. [Problems Encountered](#13-problems-encountered)
+14. [Solutions](#14-solutions)
+15. [Reflection](#15-reflection)
+16. [References](#16-references)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 1. Introduction
 
-## Learning Laravel
+Registration systems are essential components of modern enterprise applications. Universities use them to collect student information, create accurate records, and make data available to authorized personnel. A digital registration process is faster and more organized than a paper-based process, but it must also prevent incomplete, duplicated, or unsafe data from entering the system.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+This project demonstrates how Laravel handles a complete client request. A student completes a Blade form in the browser and submits it to the server. Laravel matches the request to a route, validates the submitted values through a Form Request, stores the profile image using Laravel Storage, creates the student record through an Eloquent model, and returns a response containing a flash success message and the registered student's profile.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Data validation is particularly important because users may accidentally omit fields, enter an invalid email address, reuse an existing student ID, or upload an unsupported file. Server-side validation protects the database even when browser-side controls are bypassed. Together, validation, database constraints, safe file storage, and clear feedback create a reliable registration experience.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## 2. Objectives
 
-## Agentic Development
+This project was developed to accomplish the following objectives:
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- Build a professional and responsive registration form using Laravel Blade and Bootstrap.
+- Process form submissions using named routes and a Laravel controller.
+- Organize validation rules and custom messages using a dedicated Form Request.
+- Prevent missing, malformed, duplicated, or unsupported data from being stored.
+- Upload and securely store student profile pictures using Laravel Storage.
+- Store student records in a relational MySQL/MariaDB database.
+- Display validation errors, old input, and flash success messages.
+- Display an individual student profile after successful registration.
+- Display a paginated directory of registered students.
+- Test the registration workflow using PHPUnit and Laravel HTTP tests.
+- Document the request lifecycle, database design, implementation, and development experience.
+- Apply Git version control through meaningful commits.
+
+## 3. Features
+
+- Responsive student registration form
+- Required and optional student fields
+- Dedicated `StoreStudentRequest` validation class
+- Unique student ID and email validation
+- Numeric mobile number validation
+- Date-of-birth validation
+- Program, gender, and year-level validation
+- JPG, JPEG, and PNG profile picture uploads
+- Maximum profile picture size of 2 MB
+- Hashed filenames generated by Laravel Storage
+- MySQL/MariaDB database persistence
+- Success flash notification after registration
+- Inline validation error messages and an error summary
+- Preservation of old form input after failed validation
+- Student profile page with uploaded picture
+- Paginated registered-student directory
+- Responsive Bootstrap 5 interface
+- Automated HTTP, validation, uniqueness, database, and storage tests
+
+## 4. Technologies Used
+
+| Technology | Version / Purpose |
+| --- | --- |
+| PHP | 8.5.9 - server-side programming language |
+| Laravel | 13.x - application framework |
+| MariaDB | 10.4.32 - relational database supplied through XAMPP |
+| Blade | Laravel server-rendered templates |
+| Bootstrap | 5.3.3 - responsive interface and form styling |
+| PHPUnit | Automated unit and feature testing |
+| Composer | 2.10.x - PHP dependency management |
+| Git and GitHub | Version control and public project portfolio |
+| Draw.io | Flowchart, ERD, and request lifecycle diagrams |
+
+## 5. Installation and Setup
+
+### Prerequisites
+
+- PHP 8.3 or later with `curl`, `fileinfo`, `openssl`, `pdo_mysql`, `pdo_sqlite`, `sqlite3`, and `zip`
+- Composer
+- XAMPP or another MySQL/MariaDB server
+- Git
+
+### Setup Instructions
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/JoshuaLlanto/week04-student-registration.git
+   cd week04-student-registration
+   ```
+
+2. Install the PHP dependencies:
+
+   ```bash
+   composer install
+   ```
+
+3. Create the environment file and application key:
+
+   ```bash
+   copy .env.example .env
+   php artisan key:generate
+   ```
+
+4. Create a database named:
+
+   ```text
+   week04_student_registration
+   ```
+
+5. Configure the database connection in `.env`:
+
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=week04_student_registration
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+6. Run the migrations:
+
+   ```bash
+   php artisan migrate
+   ```
+
+7. Create the public storage link:
+
+   ```bash
+   php artisan storage:link
+   ```
+
+8. Start the development server:
+
+   ```bash
+   php artisan serve
+   ```
+
+9. Open `http://127.0.0.1:8000` in a browser.
+
+## 6. Laravel Request Lifecycle
+
+The registration request moves through the application in the following order:
+
+1. **Browser:** The user completes the Blade form and submits a `POST /students` request containing text fields, a CSRF token, and a profile image.
+2. **Route:** Laravel matches the request to the named `students.store` route in `routes/web.php`.
+3. **Middleware:** The web middleware processes the session, CSRF protection, cookies, and other request concerns.
+4. **Form Request:** `StoreStudentRequest` authorizes the operation and validates every submitted field before the controller method runs.
+5. **Validation failure:** Laravel redirects the user back with validation errors and old input. The Blade view displays the error summary and field-level feedback.
+6. **Controller:** If validation succeeds, `StudentController::store()` receives only the validated values.
+7. **Storage:** Laravel stores the uploaded picture inside `storage/app/public/student-profiles` and returns its generated path.
+8. **Model:** The `Student` Eloquent model creates a new record using its allowed fillable attributes.
+9. **Database:** MariaDB inserts the record into the `students` table while enforcing its primary and unique constraints.
+10. **Response:** Laravel redirects to the student's profile route and places a success message in the session.
+11. **Browser:** The profile page renders the stored information and the uploaded image through `public/storage`.
+
+![Laravel Student Registration Request Lifecycle](documentation/request-lifecycle.png)
+
+## 7. Validation Rules
+
+Validation is handled by `app/Http/Requests/StoreStudentRequest.php`.
+
+| Field | Rules | Purpose |
+| --- | --- | --- |
+| Student ID | Required, string, maximum 50 characters, unique | Prevents missing or duplicate institutional identifiers. |
+| First Name | Required, string, maximum 100 characters | Ensures that every student has a valid first name. |
+| Middle Name | Nullable, string, maximum 100 characters | Allows students without a middle name to register. |
+| Last Name | Required, string, maximum 100 characters | Ensures that every student has a valid last name. |
+| Email | Required, valid email, maximum 255 characters, unique | Prevents malformed and duplicate email addresses. |
+| Mobile Number | Required, 10 to 15 numeric digits | Rejects letters and preserves Philippine numbers beginning with zero. |
+| Date of Birth | Required, valid date, before today | Prevents empty, malformed, or future birth dates. |
+| Gender | Required, allowed option | Prevents unexpected values outside the form choices. |
+| Program | Required, allowed option | Ensures that the selected program is supported by the system. |
+| Year Level | Required integer from 1 to 4 | Rejects invalid academic year values. |
+| Address | Required string, maximum 1,000 characters | Ensures that a complete address is supplied while limiting excessive input. |
+| Profile Picture | Required image, JPG/JPEG/PNG, maximum 2,048 KB | Restricts file type and size for safer storage. |
+
+Laravel's validation occurs on the server, so the rules still protect the application if a user removes HTML attributes or sends a manually constructed request. Unique validation provides early feedback, while matching unique indexes in the database provide an additional integrity safeguard.
+
+## 8. Database Design
+
+The application uses a single main entity named `students`. The table has an auto-incrementing primary key, unique constraints for `student_id` and `email`, appropriate string and date columns, one nullable field for the middle name, and timestamps for auditing when records are created or updated.
+
+![Student Database Entity Relationship Diagram](documentation/database-erd.png)
+
+### Students Table Structure
+
+| Column | Data Type | Constraint |
+| --- | --- | --- |
+| `id` | BIGINT UNSIGNED | Primary key, auto-increment |
+| `student_id` | VARCHAR(50) | Required, unique |
+| `first_name` | VARCHAR(100) | Required |
+| `middle_name` | VARCHAR(100) | Nullable |
+| `last_name` | VARCHAR(100) | Required |
+| `email` | VARCHAR(255) | Required, unique |
+| `mobile_number` | VARCHAR(15) | Required |
+| `date_of_birth` | DATE | Required |
+| `gender` | VARCHAR(20) | Required |
+| `program` | VARCHAR(100) | Required |
+| `year_level` | TINYINT UNSIGNED | Required |
+| `address` | TEXT | Required |
+| `profile_picture` | VARCHAR(255) | Required, stores path only |
+| `created_at` | TIMESTAMP | Laravel timestamp |
+| `updated_at` | TIMESTAMP | Laravel timestamp |
+
+The mobile number is intentionally stored as a string because it is an identifier rather than a mathematical value. This preserves leading zeroes. The image itself is not stored in the database; only its relative storage path is saved.
+
+## 9. Registration Flowchart
+
+The flowchart shows the valid and invalid outcomes of the registration process. Invalid data returns to the form with feedback, while valid data proceeds through image storage, database insertion, a flash message, and profile display.
+
+![Student Registration Flowchart](documentation/registration-flowchart.png)
+
+## 10. Application Routes
+
+| HTTP Method | URI | Route Name | Controller Method | Purpose |
+| --- | --- | --- | --- | --- |
+| GET | `/` | `students.create` | `create()` | Display the registration form |
+| GET | `/students` | `students.index` | `index()` | Display registered students |
+| POST | `/students` | `students.store` | `store()` | Validate and save a registration |
+| GET | `/students/{student}` | `students.show` | `show()` | Display one student profile |
+
+## 11. Testing
+
+The project uses Laravel HTTP tests, PHPUnit, temporary SQLite, and a fake public storage disk. The testing database runs in memory and does not modify development records stored in MariaDB.
+
+The custom test suite verifies that:
+
+- The registration form loads successfully.
+- Required fields produce validation errors.
+- A valid student can be registered.
+- The uploaded profile picture is stored.
+- The database contains the expected student information.
+- The response redirects to the correct student profile.
+- Student IDs and email addresses must be unique.
+
+Run the tests with:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Current result: **6 tests passed with 32 assertions.**
 
-## Contributing
+## 12. Screenshots
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Registration Form
 
-## Code of Conduct
+![Registration Form](screenshots/registration-form.png)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Validation Errors
 
-## Security Vulnerabilities
+![Validation Errors](screenshots/validation-errors.png)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Successful Registration and Flash Message
 
-## License
+![Successful Registration](screenshots/successful-registration.png)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+![Flash Success Message](screenshots/flash-success-message.png)
+
+### Uploaded Profile Picture and Student Profile
+
+![Uploaded Profile Picture](screenshots/uploaded-profile-picture.png)
+
+![Student Profile Page](screenshots/student-profile.png)
+
+### Database Records
+
+![Database Records](screenshots/database-records.png)
+
+### Development Environment
+
+![VS Code Project Structure](screenshots/vscode-project-structure.png)
+
+![Terminal Test Output](screenshots/terminal-tests.png)
+
+![Browser Output](screenshots/browser-output.png)
+
+### GitHub Repository
+
+![GitHub Repository](screenshots/github-repository.png)
+
+## 13. Problems Encountered
+
+### 1. Composer could not consistently connect to Packagist
+
+The initial Laravel project files were downloaded, but dependency installation stopped because requests to `repo.packagist.org` timed out. Composer reported that PHP's cURL extension was missing and that it was using the slower PHP streams fallback.
+
+### 2. Laravel could not authenticate with the database
+
+The custom PHP 8.5 installation initially had `pdo_mysql` disabled. After enabling it, Laravel reached MariaDB but returned an access-denied error because `.env` contained an unintended 23-character database password while the local XAMPP root account used a blank password.
+
+### 3. The `db:show` command failed against the XAMPP MariaDB server
+
+Laravel connected to the correct database, but `php artisan db:show` attempted to read `performance_schema.session_status`, which was unavailable in MariaDB 10.4.32. This made the diagnostic command fail even though ordinary application queries could work.
+
+### 4. VS Code reported a CSS class conflict
+
+Tailwind CSS IntelliSense interpreted Bootstrap's `border` and `border-4` utility classes as conflicting Tailwind classes. This was an editor warning rather than an application error, but it made the file appear to contain a problem.
+
+## 14. Solutions
+
+### Solution 1: Enable cURL and resume dependency installation
+
+The `curl` extension was enabled in `C:\php85\php.ini`. Composer was then forced to prefer IPv4 for the terminal session, and `composer install --prefer-dist` resumed installation inside the existing project. This created `composer.lock`, installed the required packages, generated optimized autoload files, and completed Laravel package discovery.
+
+### Solution 2: Enable PDO MySQL and correct `.env`
+
+The `pdo_mysql` extension was enabled in the same PHP configuration. The database was created in phpMyAdmin, and the `.env` database settings were corrected. The `DB_PASSWORD` value was changed to an empty value to match the local XAMPP root account. Laravel's configuration cache was cleared before testing again.
+
+### Solution 3: Verify the connection with a normal query
+
+Instead of modifying system monitoring tables that were unnecessary for the activity, the connection was verified using Laravel Tinker and a simple `SELECT DATABASE(), VERSION()` query. The result confirmed the `week04_student_registration` database and MariaDB 10.4.32. Migrations and application CRUD operations then completed successfully.
+
+### Solution 4: Remove the misleading editor conflict
+
+The Bootstrap `border-4` class was replaced with an inline `border-width: 4px !important` declaration while retaining the Bootstrap border and color utilities. This preserved the design and removed the Tailwind IntelliSense warning.
+
+## 15. Reflection
+
+Developing the Student Registration System helped me understand that accepting user input is not simply a matter of creating an HTML form. Every submitted value becomes part of the application's data, so the server must treat it carefully before storing it. Validation is important because it keeps incomplete, duplicated, malformed, and potentially unsafe information out of the database. In this project, the required rules ensured that essential fields were present, while the unique rules prevented two students from sharing the same student ID or email address. Length limits also helped control the amount of data accepted by the application.
+
+One of my most important lessons was that client-side and server-side validation have different responsibilities. HTML attributes such as `required`, `type="email"`, `pattern`, and `maxlength` improve the user experience because the browser can immediately point out simple mistakes. However, a user can remove those attributes through developer tools or send a request without using the form. Client-side validation therefore cannot be the final security boundary. Laravel's server-side validation evaluates the request after it reaches the application and before the controller stores anything. This makes it more dependable and ensures that the same rules apply regardless of how the request was created.
+
+Moving the validation rules into `StoreStudentRequest` also showed me the value of separating responsibilities. The Form Request handles authorization, rules, field names, and custom messages, while `StudentController` focuses on the successful registration workflow. When validation fails, Laravel automatically redirects the user back, preserves old input, and sends errors to the Blade template. When it passes, the controller can call `$request->validated()` and receive only approved fields. This structure makes the code easier to read, test, maintain, and expand.
+
+File uploads required additional attention because an uploaded file is different from ordinary text. The application must verify that the file is actually an image, restrict accepted extensions, and limit its size. Laravel Storage generated a safe filename and placed the picture inside `storage/app/public/student-profiles`. Only the relative path was stored in the database, which keeps the database smaller and separates file management from student records. Creating the public storage link then allowed the profile page to display the file without exposing unrelated application directories. This experience taught me that file type, size, location, naming, and public accessibility must all be considered together.
+
+The database design reinforced the importance of choosing data types based on meaning. For example, the mobile number was stored as a string even though it contains digits because phone numbers are identifiers and may begin with zero. The middle name was nullable because not every person has one. The student ID and email received unique indexes so database integrity did not depend only on application code. Dates, timestamps, and maximum lengths made each column's purpose clearer.
+
+Finally, the automated tests gave me more confidence in the system. The tests used an in-memory SQLite database and fake storage, so they could verify validation, uniqueness, redirects, database insertion, and image storage without altering real development records. Registration modules appear in universities, hospitals, banks, companies, and government systems, where incorrect data can affect many later processes. This project showed me that a professional registration feature combines user experience, validation, secure file handling, database constraints, testing, clear feedback, and organized code rather than relying on the form alone.
+
+## 16. References
+
+Bootstrap Team. (n.d.). *Forms*. Bootstrap. Retrieved August 28, 2026, from https://getbootstrap.com/docs/5.3/forms/overview/
+
+Laravel. (n.d.). *File storage: Laravel 13.x documentation*. Retrieved August 28, 2026, from https://laravel.com/docs/13.x/filesystem
+
+Laravel. (n.d.). *HTTP requests: Laravel 13.x documentation*. Retrieved August 28, 2026, from https://laravel.com/docs/13.x/requests
+
+Laravel. (n.d.). *HTTP tests: Laravel 13.x documentation*. Retrieved August 28, 2026, from https://laravel.com/docs/13.x/http-tests
+
+Laravel. (n.d.). *Validation: Laravel 13.x documentation*. Retrieved August 28, 2026, from https://laravel.com/docs/13.x/validation
+
+MariaDB. (n.d.). *Data types*. MariaDB Server Documentation. Retrieved August 28, 2026, from https://mariadb.com/docs/server/reference/data-types
+
+Mozilla. (n.d.). *Client-side form validation*. MDN Web Docs. Retrieved August 28, 2026, from https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation
+
+PHP Documentation Group. (n.d.). *Handling file uploads*. PHP Manual. Retrieved August 28, 2026, from https://www.php.net/manual/en/features.file-upload.php
+
+## Repository
+
+Public GitHub repository: https://github.com/JoshuaLlanto/week04-student-registration
+
+## Author
+
+**Joshua Llanto**  
+ITST 302 - Client-Server Technologies
